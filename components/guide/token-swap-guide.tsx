@@ -269,11 +269,14 @@ export function TokenSwapGuide() {
             </p>
             <Shot
               src="story-sets.png"
-              alt="The Token sets for this story bar: a button chip with a remove cross, a + link a set menu, and a Browse menu"
+              alt="The Component tokens for this story bar: a components / button chip with a remove cross, a + add a group menu, and a Browse menu"
             />
             <p className="text-sm text-muted-foreground">
-              <Ui>Token sets for this story</Ui> says which sets the story shows. A story can have several — Radio Group shows <Code>checkbox-radio</Code> and <Code>label</Code>. Use <Ui>×</Ui> and <Ui>+ link a set…</Ui> to change them; that&apos;s saved and reviewed like a swap. <Ui>Browse</Ui> opens any other set.
+              <Ui>Component tokens for this story</Ui> says which groups of the <Code>components</Code> set the story shows. A story can have several — Radio Group shows <Code>checkbox-radio</Code> and <Code>label</Code>. Use <Ui>×</Ui> and <Ui>+ add a group…</Ui> to change them; that&apos;s saved and reviewed like a swap. <Ui>Browse</Ui> opens any other group.
             </p>
+            <Callout title="Four levels of token">
+              Tokens Studio stacks four sets, and the panel tags each token with the one it lives in: <Ui>CORE</Ui> is the base palette, <Ui>BRAND THEME</Ui> is a brand&apos;s set (<Code>nesto</Code>, <Code>TD</Code>…) that repaints parts of the palette, <Ui>SEMANTIC</Ui> says what a colour is for in light and dark, and <Ui>COMPONENT</Ui> is what a component actually uses. Every row in the panel is a component token, and what you change is the token it points at — almost always a semantic one.
+            </Callout>
           </Step>
           <Step number={3} title="Open a token">
             <Shot
@@ -286,11 +289,11 @@ export function TokenSwapGuide() {
             </p>
             <Shot
               src="token-row.png"
-              alt="A token row: a split light and dark swatch, the token name text, what it paints, and the semantic token it uses, text / inverse"
-              caption="Left to right: the colour in light | dark, the component token and what it paints, the semantic token it points at."
+              alt="A token row: a split light and dark swatch, the component token text and what it paints, a SEMANTIC tag before text / inverse, and under it the chain down to a core colour and its hex value"
+              caption="Left to right: the colour in light | dark, the component token and what it paints, then the token it points at with its level. The line underneath follows it down — semantic → brand theme or core → the colour."
             />
             <p className="text-sm text-muted-foreground">
-              Click the semantic token on the right to open the picker.
+              The chain under the menu answers &ldquo;where does this colour really come from?&rdquo; for the brand and mode you picked. If it ends in <Ui>BRAND THEME · TD</Ui>, TD&apos;s set repaints it; if it ends in <Ui>CORE</Ui>, every brand shares it. Click the token on the right to open the picker.
             </p>
           </Step>
           <Step number={4} title="Pick another one">

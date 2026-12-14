@@ -89,7 +89,7 @@ const open = async (extra = "") => {
   await page.goto(`${SB}/?path=/story/${STORY}&addonPanel=token-swap/panel${extra}`);
   await tallPanel(page);
   try {
-    await page.getByRole("heading", { name: /^button · \d+ tokens/ }).waitFor({ timeout: 30000 });
+    await page.getByRole("heading", { name: /^components \/ button · \d+ tokens/ }).waitFor({ timeout: 30000 });
   } catch (err) {
     await page.screenshot({ path: path.join(OUT, "_failed-open.png") });
     console.log("headings:", await page.getByRole("heading").allInnerTexts());
@@ -126,7 +126,7 @@ await shot("variant-box.png", await box(page.getByRole("group", { name: "button 
 await shot("panel-header.png", await ancestorBox(page.getByText("Preview rebrand tokens"), "(el) => el.tagName === 'DIV' && getComputedStyle(el).borderBottomStyle === 'solid'"));
 
 // ── 3. A token row, then the picker ────────────────────────────────────────────────────────
-const trigger = page.locator('button[aria-label^="button.primary.text ("]');
+const trigger = page.locator('button[aria-label^="Component token button.primary.text ("]');
 const row = trigger.locator("xpath=ancestor::li[1]");
 await shot("token-row.png", await box(row));
 await trigger.click();
@@ -138,15 +138,15 @@ await shot("picker.png", await box(row));
 await row.locator("li > button", { hasText: /^text \/ default/ }).first().click();
 await page.waitForTimeout(800);
 await shot("after.png", await buttonRow());
-await shot("swapped-row.png", await box(page.locator('button[aria-label^="button.primary.text ("]').locator("xpath=ancestor::li[1]")));
+await shot("swapped-row.png", await box(page.locator('button[aria-label^="Component token button.primary.text ("]').locator("xpath=ancestor::li[1]")));
 
 // ── 5. Session bar ─────────────────────────────────────────────────────────────────────────
 await shot("session-bar.png", await ancestorBox(page.getByText(/^1 unsaved change$/), "(el) => getComputedStyle(el).position === 'sticky'"));
 
 // ── 6. The story's token sets, then tokens without a live preview (another set) ────────────
-await shot("story-sets.png", await ancestorBox(page.getByText("Token sets for this story"), "(el) => el.tagName === 'DIV'"));
+await shot("story-sets.png", await ancestorBox(page.getByText("Component tokens for this story"), "(el) => el.tagName === 'DIV'"));
 await page.getByLabel(/^Browse/).selectOption("chip");
-const chipHeading = page.getByRole("heading", { name: /^chip · / });
+const chipHeading = page.getByRole("heading", { name: /^components \/ chip · / });
 await chipHeading.waitFor();
 // tokens sit in one box per variant under the set's heading
 const chipSection = chipHeading.locator("xpath=..");
