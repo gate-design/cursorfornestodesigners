@@ -256,11 +256,12 @@ export function TokenSwapGuide() {
           <Step number={1} title="Check where the tokens come from">
             <Shot
               src="panel-header.png"
-              alt="Panel header with the Preview rebrand tokens checkbox, Brand menu, Light and Dark buttons, the Tokens from field and Reload"
+              alt="Panel header with the Preview rebrand tokens checkbox, Brand menu, Light and Dark buttons, the Tokens from menu and Reload"
             />
             <p className="text-sm text-muted-foreground">
-              <Ui>Tokens from</Ui> should say <Code>{REBRAND_BRANCH}</Code>. Press <Ui>Reload</Ui> to pick up anything pushed from Tokens Studio since you started.
+              <Ui>Tokens from</Ui> is a menu of branches. <Ui>Tokens Studio branches</Ui> lists every <Code>style/…</Code> branch Tokens Studio has pushed — usually you want <Code>{REBRAND_BRANCH}</Code>. <Ui>Review branches</Ui> lists everyone&apos;s <Code>style/tokens-…</Code> work. Picking one loads it straight away; <Ui>Reload</Ui> picks up anything pushed since you started. Older branches made before the components layer existed have nothing to map, and the panel says so.
             </p>
+            <Shot src="branch-picker.png" alt="The Tokens from menu showing style/figma-rebrand, with the Reload button" />
           </Step>
           <Step number={2} title="Pick a brand and a mode">
             <p className="text-sm text-muted-foreground">
@@ -276,9 +277,17 @@ export function TokenSwapGuide() {
           </Step>
           <Step number={3} title="Open a token">
             <Shot
+              src="variant-box.png"
+              alt="The primary box of button tokens: default is Fill · Default, hover is Fill · Hover, pressed is Fill · Pressed, text is Text · Default, Hover, Pressed"
+              caption="Tokens are boxed by variant — primary, secondary, outlined, ghost… The grey line under each says what it colours and when."
+            />
+            <p className="text-sm text-muted-foreground">
+              <Ui>Fill · Hover</Ui> means the background, while hovered. <Ui>Text · Default, Hover, Pressed</Ui> means one token colours the label in all three states, so changing it changes all three. Hover the grey line to see the exact parts. A <Ui>?</Ui> — <Ui>Fill? · not connected</Ui> — is only a guess from the name.
+            </p>
+            <Shot
               src="token-row.png"
-              alt="A token row: a split light and dark swatch, the token name primary / text, and the semantic token it uses, text / inverse"
-              caption="Left to right: the colour in light | dark, the component token, the semantic token it points at."
+              alt="A token row: a split light and dark swatch, the token name text, what it paints, and the semantic token it uses, text / inverse"
+              caption="Left to right: the colour in light | dark, the component token and what it paints, the semantic token it points at."
             />
             <p className="text-sm text-muted-foreground">
               Click the semantic token on the right to open the picker.
@@ -374,6 +383,15 @@ export function TokenSwapGuide() {
           <Callout title="What a connection can't fix">
             A connection recolours what the component&apos;s CSS already paints. If something is drawn another way — the checkbox tick is a fixed white image — it needs front-end, and the token&apos;s row keeps saying <em>no live preview</em>.
           </Callout>
+          <Callout title="A new token for a part that isn't there">
+            <p>
+              Say you add <Code>button.primary.border</Code> in Tokens Studio. The primary button has no border in the code, so there&apos;s nothing to connect it to — and adding one changes the button&apos;s size, which is front-end&apos;s call. The row says so:
+            </p>
+          </Callout>
+          <Shot src="border-hint.png" alt="The border row: No border in the code yet · needs front-end, and no live preview" />
+          <p className="text-sm text-muted-foreground">
+            Save the token for review anyway and say in the PR that the primary button needs a border. Once front-end adds it, the border shows up in <Ui>Connect parts</Ui> and takes one click.
+          </p>
         </Section>
 
         <Separator />
@@ -385,7 +403,7 @@ export function TokenSwapGuide() {
               alt="The Save for review form: a review branch name, style/tokens-button-mapping, a description, and the Save and push button"
             />
             <p className="text-sm text-muted-foreground">
-              Click <Ui>Save for review…</Ui>, name the branch after what you changed — <Code>button-mapping</Code>, <Code>dark-mode-borders</Code> — add a one-line description, then <Ui>Save and push</Ui>. It saves to <Code>style/tokens-&lt;name&gt;</Code> on GitHub. No pull request, nothing for front-end yet. Saving takes a minute or two.
+              Click <Ui>Save for review…</Ui>, name the branch after what you changed — <Code>button-mapping</Code>, <Code>dark-mode-borders</Code> — add a one-line description, then <Ui>Save and push</Ui>. It saves to <Code>style/tokens-&lt;name&gt;</Code> on GitHub, starting from the Tokens Studio branch you had open. No pull request, nothing for front-end yet. Saving takes a minute or two.
             </p>
             <p className="text-sm text-muted-foreground">
               The panel then switches to that branch, so anything else you change adds to the same review. One topic per branch keeps reviews short.
@@ -408,7 +426,7 @@ export function TokenSwapGuide() {
         <Section id="ts-review" title="Review a colleague's work">
           <Step number={1} title="Open it">
             <p className="text-sm text-muted-foreground">
-              Start the tool, then open the link you were sent. Or type the branch name into <Ui>Tokens from</Ui> and press <Ui>Reload</Ui>.
+              Start the tool, then open the link you were sent. Or pick their branch under <Ui>Review branches</Ui> in <Ui>Tokens from</Ui>.
             </p>
           </Step>
           <Step number={2} title="See what changed">
@@ -436,7 +454,7 @@ export function TokenSwapGuide() {
               alt="The Open PR form: a title, Into branch set to style/figma-rebrand, and the Open draft PR button"
             />
             <p className="text-sm text-muted-foreground">
-              On the review branch, click <Ui>Open PR…</Ui>, give it a title and press <Ui>Open draft PR</Ui>. It goes into <Code>{REBRAND_BRANCH}</Code> — never <Code>master</Code> — and opens as a draft.
+              On the review branch, click <Ui>Open PR…</Ui>, give it a title and press <Ui>Open draft PR</Ui>. It goes back into the Tokens Studio branch the review started from — usually <Code>{REBRAND_BRANCH}</Code>, never <Code>master</Code> — and opens as a draft.
             </p>
           </Step>
           <Step number={2} title="Merge it">

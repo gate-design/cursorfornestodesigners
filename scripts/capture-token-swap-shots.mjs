@@ -119,11 +119,14 @@ const frameBox = await page.locator("#storybook-preview-iframe").boundingBox();
 await shot("overview.png", { x: frameBox.x, y: frameBox.y, width: 1280 - frameBox.x, height: 1000 - frameBox.y });
 await shot("before.png", await buttonRow());
 
+// ── 6b. Variant boxes: the primary block with what each token paints ───────────────────────
+await shot("variant-box.png", await box(page.getByRole("group", { name: "button primary" })));
+
 // ── 2. Header ─────────────────────────────────────────────────────────────────────────────
 await shot("panel-header.png", await ancestorBox(page.getByText("Preview rebrand tokens"), "(el) => el.tagName === 'DIV' && getComputedStyle(el).borderBottomStyle === 'solid'"));
 
 // ── 3. A token row, then the picker ────────────────────────────────────────────────────────
-const trigger = page.locator('button[aria-label^="button.primary.text:"]');
+const trigger = page.locator('button[aria-label^="button.primary.text ("]');
 const row = trigger.locator("xpath=ancestor::li[1]");
 await shot("token-row.png", await box(row));
 await trigger.click();
@@ -135,7 +138,7 @@ await shot("picker.png", await box(row));
 await row.locator("li > button", { hasText: /^text \/ default/ }).first().click();
 await page.waitForTimeout(800);
 await shot("after.png", await buttonRow());
-await shot("swapped-row.png", await box(page.locator('button[aria-label^="button.primary.text:"]').locator("xpath=ancestor::li[1]")));
+await shot("swapped-row.png", await box(page.locator('button[aria-label^="button.primary.text ("]').locator("xpath=ancestor::li[1]")));
 
 // ── 5. Session bar ─────────────────────────────────────────────────────────────────────────
 await shot("session-bar.png", await ancestorBox(page.getByText(/^1 unsaved change$/), "(el) => getComputedStyle(el).position === 'sticky'"));
@@ -145,11 +148,20 @@ await shot("story-sets.png", await ancestorBox(page.getByText("Token sets for th
 await page.getByLabel(/^Browse/).selectOption("chip");
 const chipHeading = page.getByRole("heading", { name: /^chip · / });
 await chipHeading.waitFor();
-const chipRows = chipHeading.locator("xpath=following-sibling::ul[1]/li");
-const chipBoxes = [await box(chipHeading)];
+// tokens sit in one box per variant under the set's heading
+const chipSection = chipHeading.locator("xpath=..");
+const chipRows = chipSection.locator("li");
+const chipBoxes = [await box(chipHeading), await chipSection.locator("h4").first().boundingBox()];
 for (let i = 0; i < 3; i++) chipBoxes.push(await chipRows.nth(i).boundingBox());
 await shot("no-live-preview.png", union(chipBoxes));
 await page.getByLabel(/^Browse/).selectOption("");
+
+// ── 6c. The branch dropdown (closed: native menus don't show in screenshots) ───────────────
+{
+  const sel = page.getByLabel("Branch", { exact: true });
+  const reload = page.getByRole("button", { name: /^Reload$|Fetch the latest tokens/ }).first();
+  await shot("branch-picker.png", union([await box(sel), await page.getByText("Tokens from").boundingBox(), await reload.boundingBox()], 8));
+}
 
 // ── 7. Save for review form (filled, not submitted) ────────────────────────────────────────
 await page.getByRole("button", { name: /^Save for review/ }).click();
@@ -198,6 +210,20 @@ await shot("save-form.png", await box(saveForm));
   await connected.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await cshot("connect-connected.png", await connected.boundingBox());
   await c.close();
+}
+
+// ── 8b. A border token whose part draws no border (local demo branch) ─────────────────────
+if (process.env.BORDER_DEMO) {
+  const b = await context.newPage();
+  await b.goto(`${SB}/?path=/story/${STORY}&addonPanel=token-swap/panel&tokenSwapRef=${encodeURIComponent(process.env.BORDER_DEMO)}`);
+  await tallPanel(b);
+  const hint = b.getByText("No border in the code yet · needs front-end");
+  await hint.waitFor({ timeout: 30000 });
+  const li = hint.locator("xpath=ancestor::li[1]");
+  await li.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await b.screenshot({ path: path.join(OUT, "border-hint.png"), clip: await li.boundingBox() });
+  saved.push("border-hint.png");
+  await b.close();
 }
 
 // ── 9. On a review branch: changes list, review link, PR form ──────────────────────────────
